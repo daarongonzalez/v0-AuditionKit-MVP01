@@ -26,7 +26,7 @@ export function WizardLayout({
   nextLabel = "Next",
 }: WizardLayoutProps) {
   return (
-    <div className="flex-1 flex flex-col">
+    <div className="flex-1 flex flex-col bg-[140F26]">
       <div className="text-center mt-6 mb-4">
         <p className="font-mono text-sm text-foreground">
           Welcome to The Pluralsight
@@ -39,7 +39,6 @@ export function WizardLayout({
           every step of the Audition process.
         </p>
       </div>
-
       <div className="flex-1 mx-6 mb-6 rounded-2xl bg-card border border-border p-8 flex flex-col">
         <div className="self-start max-w-md border-l-2 border-muted-foreground/30 pl-4 mb-8">
           <p className="font-mono text-sm text-foreground/80">
