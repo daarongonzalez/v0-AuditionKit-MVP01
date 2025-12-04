@@ -82,7 +82,7 @@ export function WizardLayout({
           {showNext && onNext && (
             <Button
               onClick={onNext}
-              className="font-mono px-8"
+              className="font-mono px-8 bg-[#FF005E]"
               data-testid="button-next"
             >
               {nextLabel}
