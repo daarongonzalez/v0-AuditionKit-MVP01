@@ -6,7 +6,8 @@ AuditionKit is a browser-based screen recording and video editing tool designed 
 ## Project Architecture
 
 ### Frontend (React + Vite)
-- **Recording Studio** (`/`): Main screen recording interface with MediaRecorder API integration
+- **Onboarding** (`/`): 5-step wizard walking users through audition process
+- **Recording Studio** (`/record`): Main screen recording interface with MediaRecorder API integration
 - **Video Editor** (`/editor`): Timeline-based clip arrangement with properties panel
 
 ### Backend (Express)
@@ -27,6 +28,9 @@ AuditionKit is a browser-based screen recording and video editing tool designed 
 ```
 client/src/
 ├── components/
+│   ├── onboarding/        # Onboarding wizard components
+│   │   ├── step-indicator.tsx
+│   │   └── wizard-layout.tsx
 │   ├── recording/         # Screen recording components
 │   │   ├── header.tsx
 │   │   ├── status-badge.tsx
@@ -48,6 +52,7 @@ client/src/
 │   ├── queryClient.ts
 │   └── utils.ts
 ├── pages/
+│   ├── onboarding.tsx
 │   ├── recording-studio.tsx
 │   ├── video-editor.tsx
 │   └── not-found.tsx
@@ -99,6 +104,13 @@ shared/
 - Light/dark mode support via ThemeProvider
 - shadcn/ui component library
 - Tailwind CSS for styling
+
+## Onboarding Flow
+1. Step 1: Make a copy of the audition outline (link provided)
+2. Step 2: Download/navigate to official slide deck (link provided)
+3. Step 3: Write script in audition outline
+4. Step 4: Get demo environment ready for recording
+5. Step 5: Start recording - redirects to Recording Studio
 
 ## Recording Flow
 1. User clicks "Start Recording"
