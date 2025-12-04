@@ -1,0 +1,96 @@
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { StepIndicator } from "./step-indicator";
+
+interface WizardLayoutProps {
+  step: number;
+  totalSteps: number;
+  title: ReactNode;
+  children?: ReactNode;
+  showBack?: boolean;
+  showNext?: boolean;
+  onBack?: () => void;
+  onNext?: () => void;
+  nextLabel?: string;
+}
+
+export function WizardLayout({
+  step,
+  totalSteps,
+  title,
+  children,
+  showBack = true,
+  showNext = true,
+  onBack,
+  onNext,
+  nextLabel = "Next",
+}: WizardLayoutProps) {
+  return (
+    <div className="flex-1 flex flex-col">
+      <div className="text-center mt-6 mb-4">
+        <p className="font-mono text-sm text-foreground">
+          Welcome to The Pluralsight
+          <br />
+          Audition Kit.
+        </p>
+        <p className="font-mono text-sm text-muted-foreground mt-3">
+          Once you're ready, we'll walk you through
+          <br />
+          every step of the Audition process.
+        </p>
+      </div>
+
+      <div className="flex-1 mx-6 mb-6 rounded-2xl bg-card border border-border p-8 flex flex-col">
+        <div className="self-start max-w-md border-l-2 border-muted-foreground/30 pl-4 mb-8">
+          <p className="font-mono text-sm text-foreground/80">
+            The goal of the audition is to check your ability to effectively teach with screen recordings and slide decks.
+          </p>
+        </div>
+
+        <div className="text-center mb-6">
+          <h2 className="font-mono text-2xl font-medium text-foreground text-balance" data-testid="step-title">
+            {title}
+          </h2>
+        </div>
+
+        <div className="flex-1 flex items-center justify-center mb-8">
+          {children || (
+            <div
+              className="w-full max-w-2xl aspect-video rounded-lg bg-muted/20 border border-border"
+              style={{
+                backgroundImage:
+                  "repeating-conic-gradient(hsl(270 15% 25%) 0% 25%, hsl(270 15% 20%) 0% 50%)",
+                backgroundSize: "32px 32px",
+              }}
+              data-testid="placeholder-image"
+            />
+          )}
+        </div>
+
+        <div className="flex items-center justify-center gap-4">
+          {showBack && step > 1 && onBack && (
+            <Button
+              onClick={onBack}
+              className="font-mono px-8"
+              data-testid="button-back"
+            >
+              Back
+            </Button>
+          )}
+
+          <StepIndicator currentStep={step} totalSteps={totalSteps} />
+
+          {showNext && onNext && (
+            <Button
+              onClick={onNext}
+              className="font-mono px-8"
+              data-testid="button-next"
+            >
+              {nextLabel}
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
