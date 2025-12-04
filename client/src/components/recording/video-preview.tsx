@@ -98,7 +98,7 @@ export function VideoPreview({ videoUrl, state, liveStream }: VideoPreviewProps)
 
   return (
     <div
-      className="relative aspect-video w-full max-w-4xl mx-auto rounded-lg overflow-hidden bg-muted"
+      className="relative w-full max-w-4xl aspect-video rounded-lg bg-black/80 overflow-hidden"
       onMouseEnter={() => setShowControls(true)}
       onMouseLeave={() => setShowControls(false)}
       data-testid="container-video-preview"
@@ -108,16 +108,23 @@ export function VideoPreview({ videoUrl, state, liveStream }: VideoPreviewProps)
           <video
             ref={videoRef}
             src={isLivePreview ? undefined : (videoUrl ?? undefined)}
-            className="w-full h-full object-contain bg-black"
+            className="w-full h-full object-contain"
             playsInline
             autoPlay={isLivePreview}
             muted={isLivePreview}
             data-testid="video-preview"
           />
 
-          {state === "recording" && (
-            <div className="absolute inset-0 pointer-events-none">
-              <div className="absolute inset-0 border-4 border-destructive/60 animate-pulse-dot rounded-lg" />
+          {(state === "recording" || state === "paused") && (
+            <div className="absolute top-4 right-4 flex items-center gap-2 bg-black/60 rounded-full px-3 py-1.5">
+              <div
+                className={`w-2 h-2 rounded-full ${
+                  state === "recording" ? "bg-red-500 animate-pulse" : "bg-yellow-500"
+                }`}
+              />
+              <span className="font-mono text-sm text-white">
+                {formatTime(0)}
+              </span>
             </div>
           )}
 
@@ -153,7 +160,7 @@ export function VideoPreview({ videoUrl, state, liveStream }: VideoPreviewProps)
                       )}
                     </Button>
 
-                    <span className="text-xs font-mono text-white/90" data-testid="text-video-time">
+                    <span className="font-mono text-xs text-white/90" data-testid="text-video-time">
                       {formatTime(currentTime)} / {formatTime(duration)}
                     </span>
                   </div>
@@ -198,15 +205,10 @@ export function VideoPreview({ videoUrl, state, liveStream }: VideoPreviewProps)
           )}
         </>
       ) : (
-        <div className="absolute inset-0 flex flex-col items-center justify-center border-2 border-dashed border-muted-foreground/30 rounded-lg">
-          <div className="text-center p-8">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted-foreground/10 flex items-center justify-center">
-              <Play className="h-8 w-8 text-muted-foreground/50" />
-            </div>
-            <p className="text-muted-foreground text-sm" data-testid="text-empty-preview">
-              Click &quot;Start Recording&quot; to begin
-            </p>
-          </div>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <p className="font-mono text-muted-foreground text-sm" data-testid="text-empty-preview">
+            Click Record to start capturing your screen
+          </p>
         </div>
       )}
     </div>

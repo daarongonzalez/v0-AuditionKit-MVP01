@@ -1,9 +1,9 @@
-import { Film, Settings } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Film } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { StatusBadge } from "./status-badge";
 import type { RecordingState } from "@shared/schema";
 import { Link, useLocation } from "wouter";
+import { cn } from "@/lib/utils";
 
 interface HeaderProps {
   state?: RecordingState;
@@ -13,46 +13,43 @@ interface HeaderProps {
 export function Header({ state = "idle", showStatus = true }: HeaderProps) {
   const [location] = useLocation();
 
+  const navItems = [
+    { label: "Record", href: "/" },
+    { label: "Edit", href: "/editor" },
+  ];
+
   return (
-    <header className="sticky top-0 z-50 h-16 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="flex h-full items-center justify-between gap-4 px-6">
-        <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
-              <Film className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <span className="text-lg font-semibold" data-testid="text-logo">AuditionKit</span>
-          </Link>
+    <header className="sticky top-0 z-50 flex items-center justify-between px-6 py-4 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <Link href="/" className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-lg bg-accent flex items-center justify-center">
+          <Film className="h-5 w-5 text-accent-foreground" />
         </div>
+        <span className="font-mono text-xl font-medium" data-testid="text-logo">
+          Audition Kit
+        </span>
+      </Link>
 
-        <nav className="flex items-center gap-1">
-          <Link href="/">
-            <Button
-              variant={location === "/" ? "secondary" : "ghost"}
-              size="sm"
-              data-testid="link-studio"
-            >
-              Recording Studio
-            </Button>
+      <nav className="flex items-center gap-6">
+        {navItems.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={cn(
+              "font-mono text-sm transition-colors",
+              location === item.href
+                ? "text-accent"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+            data-testid={item.href === "/" ? "link-studio" : "link-editor"}
+          >
+            {item.label}
           </Link>
-          <Link href="/editor">
-            <Button
-              variant={location === "/editor" ? "secondary" : "ghost"}
-              size="sm"
-              data-testid="link-editor"
-            >
-              Video Editor
-            </Button>
-          </Link>
-        </nav>
+        ))}
+      </nav>
 
-        <div className="flex items-center gap-2">
-          {showStatus && <StatusBadge state={state} />}
-          <ThemeToggle />
-          <Button variant="ghost" size="icon" data-testid="button-settings">
-            <Settings className="h-4 w-4" />
-          </Button>
-        </div>
+      <div className="flex items-center gap-3">
+        {showStatus && <StatusBadge state={state} />}
+        <ThemeToggle />
       </div>
     </header>
   );
