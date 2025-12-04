@@ -47,13 +47,13 @@ export function StatusBadge({ state }: StatusBadgeProps) {
   return (
     <Badge
       variant={config.variant}
-      className="gap-1.5 font-medium"
+      className="gap-1.5 font-mono"
       data-testid="badge-recording-status"
     >
       {config.showPulse && (
         <span className="relative flex h-2 w-2">
-          <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-destructive-foreground opacity-75" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-destructive-foreground" />
+          <span className="animate-pulse absolute inline-flex h-full w-full rounded-full bg-current opacity-75" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-current" />
         </span>
       )}
       {config.showSpinner && <Loader2 className="h-3 w-3 animate-spin" />}

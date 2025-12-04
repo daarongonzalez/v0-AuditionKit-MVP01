@@ -21,7 +21,7 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider defaultTheme="light" storageKey="auditionkit-theme">
+      <ThemeProvider defaultTheme="dark" storageKey="auditionkit-theme">
         <TooltipProvider>
           <Toaster />
           <Router />

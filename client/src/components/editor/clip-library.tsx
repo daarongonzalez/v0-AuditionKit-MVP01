@@ -1,16 +1,9 @@
 import { useState } from "react";
-import { MoreVertical, Trash2, Edit2, GripVertical } from "lucide-react";
+import { ArrowUp, ArrowDown, Trash2, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { formatTimeShort, formatFileSize } from "@/lib/format-time";
+import { formatTimeShort } from "@/lib/format-time";
+import { cn } from "@/lib/utils";
 import type { Clip } from "@shared/schema";
 
 interface ClipLibraryProps {
@@ -20,6 +13,9 @@ interface ClipLibraryProps {
   onDeleteClip: (clipId: string) => void;
   onRenameClip: (clipId: string, newName: string) => void;
   onAddToTimeline: (clipId: string) => void;
+  onMoveUp?: (clipId: string) => void;
+  onMoveDown?: (clipId: string) => void;
+  onDownload?: (clipId: string) => void;
 }
 
 export function ClipLibrary({
@@ -27,167 +23,125 @@ export function ClipLibrary({
   selectedClipId,
   onSelectClip,
   onDeleteClip,
-  onRenameClip,
   onAddToTimeline,
+  onMoveUp,
+  onMoveDown,
+  onDownload,
 }: ClipLibraryProps) {
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editValue, setEditValue] = useState("");
-
-  const handleStartEdit = (clip: Clip) => {
-    setEditingId(clip.id);
-    setEditValue(clip.name);
-  };
-
-  const handleSaveEdit = (clipId: string) => {
-    if (editValue.trim()) {
-      onRenameClip(clipId, editValue.trim());
-    }
-    setEditingId(null);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent, clipId: string) => {
-    if (e.key === "Enter") {
-      handleSaveEdit(clipId);
-    } else if (e.key === "Escape") {
-      setEditingId(null);
+  const handleDownload = (clip: Clip) => {
+    if (clip.fileUrl || clip.localBlobUrl) {
+      const a = document.createElement("a");
+      a.href = clip.localBlobUrl || clip.fileUrl || "";
+      a.download = `${clip.name}.webm`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
     }
   };
 
   return (
     <div className="flex flex-col h-full">
       <div className="p-4 border-b">
-        <h2 className="text-lg font-medium" data-testid="text-clips-header">Clips Library</h2>
-        <p className="text-xs text-muted-foreground mt-1">
-          {clips.length} clip{clips.length !== 1 ? "s" : ""}
-        </p>
+        <h3 className="font-mono text-sm font-medium" data-testid="text-clips-header">
+          Your Clips
+        </h3>
       </div>
 
       <ScrollArea className="flex-1">
         <div className="p-4 space-y-3">
           {clips.length === 0 ? (
             <div className="text-center py-8">
-              <p className="text-sm text-muted-foreground" data-testid="text-no-clips">
-                No clips yet. Record a video to get started.
+              <p className="font-mono text-sm text-muted-foreground" data-testid="text-no-clips">
+                No recordings yet. Record some clips first!
               </p>
+              <Button asChild className="font-mono mt-4">
+                <a href="/">Go to Recorder</a>
+              </Button>
             </div>
           ) : (
-            clips.map((clip) => (
-              <Card
+            clips.map((clip, index) => (
+              <div
                 key={clip.id}
-                className={`p-3 cursor-pointer transition-colors ${
+                className={cn(
+                  "p-3 rounded-lg border cursor-pointer transition-colors",
                   selectedClipId === clip.id
-                    ? "border-primary bg-accent"
-                    : "hover-elevate"
-                }`}
+                    ? "border-primary bg-primary/10"
+                    : "border-border bg-muted/20 hover:bg-muted/40"
+                )}
                 onClick={() => onSelectClip(clip.id)}
                 data-testid={`card-clip-${clip.id}`}
               >
-                <div className="flex items-start gap-3">
-                  <div className="flex-shrink-0 cursor-grab">
-                    <GripVertical className="h-4 w-4 text-muted-foreground" />
-                  </div>
-
+                <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="flex-1 min-w-0">
-                    <div className="aspect-video bg-muted rounded overflow-hidden mb-2">
-                      {clip.thumbnailUrl ? (
-                        <img
-                          src={clip.thumbnailUrl}
-                          alt={clip.name}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : clip.localBlobUrl || clip.fileUrl ? (
-                        <video
-                          src={clip.localBlobUrl || clip.fileUrl}
-                          className="w-full h-full object-cover"
-                          muted
-                          preload="metadata"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <span className="text-xs text-muted-foreground">No preview</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {editingId === clip.id ? (
-                      <input
-                        type="text"
-                        value={editValue}
-                        onChange={(e) => setEditValue(e.target.value)}
-                        onBlur={() => handleSaveEdit(clip.id)}
-                        onKeyDown={(e) => handleKeyDown(e, clip.id)}
-                        className="w-full px-2 py-1 text-sm border rounded bg-background"
-                        autoFocus
-                        data-testid={`input-clip-name-${clip.id}`}
-                      />
-                    ) : (
-                      <p
-                        className="text-sm font-medium truncate"
-                        data-testid={`text-clip-name-${clip.id}`}
-                      >
-                        {clip.name}
-                      </p>
-                    )}
-
-                    <div className="flex items-center gap-2 mt-1">
-                      <Badge variant="secondary" className="text-xs font-mono">
-                        {formatTimeShort(clip.duration)}
-                      </Badge>
-                      {clip.size && (
-                        <span className="text-xs text-muted-foreground">
-                          {formatFileSize(clip.size)}
-                        </span>
-                      )}
-                    </div>
+                    <p
+                      className="font-mono text-sm font-medium truncate"
+                      data-testid={`text-clip-name-${clip.id}`}
+                    >
+                      {clip.name}
+                    </p>
+                    <p className="font-mono text-xs text-muted-foreground">
+                      {formatTimeShort(clip.duration)}
+                    </p>
                   </div>
-
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 flex-shrink-0"
-                        onClick={(e) => e.stopPropagation()}
-                        data-testid={`button-clip-menu-${clip.id}`}
-                      >
-                        <MoreVertical className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onAddToTimeline(clip.id);
-                        }}
-                        data-testid={`menu-add-timeline-${clip.id}`}
-                      >
-                        Add to Timeline
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleStartEdit(clip);
-                        }}
-                        data-testid={`menu-rename-${clip.id}`}
-                      >
-                        <Edit2 className="h-4 w-4 mr-2" />
-                        Rename
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className="text-destructive"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onDeleteClip(clip.id);
-                        }}
-                        data-testid={`menu-delete-${clip.id}`}
-                      >
-                        <Trash2 className="h-4 w-4 mr-2" />
-                        Delete
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-7 w-7"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onMoveUp?.(clip.id);
+                      }}
+                      disabled={index === 0}
+                      data-testid={`button-move-up-${clip.id}`}
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-7 w-7"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onMoveDown?.(clip.id);
+                      }}
+                      disabled={index === clips.length - 1}
+                      data-testid={`button-move-down-${clip.id}`}
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
                 </div>
-              </Card>
+
+                <div className="flex items-center gap-1 mt-2">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 text-xs font-mono"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDownload(clip);
+                    }}
+                    data-testid={`button-download-${clip.id}`}
+                  >
+                    <Download className="h-3 w-3 mr-1" />
+                    Download
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 text-xs font-mono text-destructive hover:text-destructive"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDeleteClip(clip.id);
+                    }}
+                    data-testid={`button-delete-${clip.id}`}
+                  >
+                    <Trash2 className="h-3 w-3 mr-1" />
+                    Delete
+                  </Button>
+                </div>
+              </div>
             ))
           )}
         </div>

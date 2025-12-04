@@ -1,4 +1,4 @@
-import { Circle, Square, Pause, Play, Download, Upload, RotateCcw } from "lucide-react";
+import { Pause, Play, Download, Upload, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatTime, formatFileSize } from "@/lib/format-time";
 import type { RecordingState } from "@shared/schema";
@@ -37,108 +37,115 @@ export function RecordingControls({
   const isProcessing = state === "processing";
 
   return (
-    <div className="flex flex-col items-center gap-6 p-6 bg-background border-t">
-      <div className="flex items-center justify-center gap-4">
+    <div className="flex flex-col items-center gap-6 p-8">
+      <div className="flex items-center gap-4">
         {isIdle && (
           <Button
-            size="lg"
             onClick={onStart}
-            className="h-20 w-20 rounded-full relative"
+            className="font-mono px-8"
             data-testid="button-start-recording"
           >
-            <span className="absolute inset-0 flex items-center justify-center">
-              <Circle className="h-8 w-8 fill-current" />
-            </span>
+            Record
           </Button>
         )}
 
-        {(isRecording || isPaused) && (
+        {isRecording && (
           <>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={isPaused ? onResume : onPause}
-              className="h-12 w-12 rounded-full"
+            <Button 
+              onClick={onPause} 
+              variant="secondary" 
+              className="font-mono px-6"
               data-testid="button-pause-resume"
             >
-              {isPaused ? (
-                <Play className="h-5 w-5" />
-              ) : (
-                <Pause className="h-5 w-5" />
-              )}
+              Pause
             </Button>
-
             <Button
-              size="lg"
               onClick={onStop}
-              className="h-20 w-20 rounded-full relative"
-              variant="destructive"
+              className="font-mono px-8"
               data-testid="button-stop-recording"
             >
-              {isRecording && (
-                <span className="absolute inset-0 rounded-full animate-pulse-ring bg-destructive" />
-              )}
-              <span className="absolute inset-0 flex items-center justify-center">
-                <Square className="h-8 w-8 fill-current" />
-              </span>
+              Stop Recording
+            </Button>
+          </>
+        )}
+
+        {isPaused && (
+          <>
+            <Button 
+              onClick={onResume} 
+              variant="secondary" 
+              className="font-mono px-6"
+              data-testid="button-pause-resume"
+            >
+              Resume
+            </Button>
+            <Button
+              onClick={onStop}
+              className="font-mono px-8"
+              data-testid="button-stop-recording"
+            >
+              Stop Recording
             </Button>
           </>
         )}
 
         {isPreview && (
-          <div className="flex items-center gap-3">
+          <>
             <Button
-              variant="outline"
               onClick={onReset}
-              className="gap-2"
+              className="font-mono px-8"
               data-testid="button-record-again"
             >
-              <RotateCcw className="h-4 w-4" />
               Record Again
             </Button>
-
             <Button
               variant="secondary"
               onClick={onDownload}
-              className="gap-2"
+              className="font-mono gap-2"
               data-testid="button-download"
             >
               <Download className="h-4 w-4" />
               Download
             </Button>
-
             <Button
+              variant="secondary"
               onClick={onUpload}
               disabled={isUploading}
-              className="gap-2"
+              className="font-mono gap-2"
               data-testid="button-upload"
             >
               <Upload className="h-4 w-4" />
               {isUploading ? "Uploading..." : "Add to Timeline"}
             </Button>
-          </div>
+          </>
         )}
 
         {isProcessing && (
-          <div className="text-muted-foreground text-sm" data-testid="text-processing">
+          <p className="font-mono text-sm text-muted-foreground" data-testid="text-processing">
             Processing recording...
-          </div>
+          </p>
         )}
       </div>
 
       <div className="flex flex-col items-center gap-1">
-        <div 
-          className="text-3xl font-mono font-semibold tabular-nums"
+        <div
+          className="font-mono text-3xl font-semibold tabular-nums"
           data-testid="text-recording-timer"
         >
           {formatTime(duration)}
         </div>
         {isPreview && recordedBlob && (
-          <div className="text-xs text-muted-foreground" data-testid="text-file-size">
+          <p className="font-mono text-xs text-muted-foreground" data-testid="text-file-size">
             {formatFileSize(recordedBlob.size)}
-          </div>
+          </p>
         )}
       </div>
+
+      <p className="font-mono text-sm text-muted-foreground text-center">
+        Note: In order to use our audition environment,
+        <br />
+        you&apos;ll need to allow the needed permissions.
+      </p>
     </div>
   );
 }
