@@ -1,16 +1,10 @@
 import { Film } from "lucide-react";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { StatusBadge } from "./status-badge";
-import type { RecordingState } from "@shared/schema";
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 
-interface HeaderProps {
-  state?: RecordingState;
-  showStatus?: boolean;
-}
+interface HeaderProps {}
 
-export function Header({ state = "idle", showStatus = true }: HeaderProps) {
+export function Header({}: HeaderProps) {
   const [location] = useLocation();
 
   const navItems = [
@@ -46,10 +40,6 @@ export function Header({ state = "idle", showStatus = true }: HeaderProps) {
           </Link>
         ))}
       </nav>
-      <div className="flex items-center gap-3">
-        {showStatus && <StatusBadge state={state} />}
-        <ThemeToggle />
-      </div>
     </header>
   );
 }
