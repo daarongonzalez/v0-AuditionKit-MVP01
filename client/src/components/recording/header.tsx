@@ -37,7 +37,7 @@ export function Header({ state = "idle", showStatus = true }: HeaderProps) {
             className={cn(
               "font-mono text-sm transition-colors",
               location === item.href || (location === "/" && item.href === "/record")
-                ? "text-accent"
+                ? "text-[#FF005E]"
                 : "text-muted-foreground hover:text-foreground"
             )}
             data-testid={`link-${item.label.toLowerCase()}`}
