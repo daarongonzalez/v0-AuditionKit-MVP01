@@ -14,8 +14,9 @@ export function Header({ state = "idle", showStatus = true }: HeaderProps) {
   const [location] = useLocation();
 
   const navItems = [
-    { label: "Record", href: "/" },
+    { label: "Record", href: "/record" },
     { label: "Edit", href: "/editor" },
+    { label: "Submit", href: "#" },
   ];
 
   return (
@@ -36,11 +37,11 @@ export function Header({ state = "idle", showStatus = true }: HeaderProps) {
             href={item.href}
             className={cn(
               "font-mono text-sm transition-colors",
-              location === item.href
+              location === item.href || (location === "/" && item.href === "/record")
                 ? "text-accent"
                 : "text-muted-foreground hover:text-foreground"
             )}
-            data-testid={item.href === "/" ? "link-studio" : "link-editor"}
+            data-testid={`link-${item.label.toLowerCase()}`}
           >
             {item.label}
           </Link>
