@@ -20,7 +20,7 @@ export function Header({ state = "idle", showStatus = true }: HeaderProps) {
   ];
 
   return (
-    <header className="sticky top-0 z-50 flex items-center justify-between px-6 py-4 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 flex items-center justify-between px-6 py-4 border-b border-border backdrop-blur supports-[backdrop-filter]:bg-background/60 bg-[#1D1837]">
       <Link href="/" className="flex items-center gap-3">
         <div className="w-10 h-10 rounded-lg bg-accent flex items-center justify-center">
           <Film className="h-5 w-5 text-accent-foreground" />
@@ -29,7 +29,6 @@ export function Header({ state = "idle", showStatus = true }: HeaderProps) {
           Audition Kit
         </span>
       </Link>
-
       <nav className="flex items-center gap-6">
         {navItems.map((item) => (
           <Link
@@ -47,7 +46,6 @@ export function Header({ state = "idle", showStatus = true }: HeaderProps) {
           </Link>
         ))}
       </nav>
-
       <div className="flex items-center gap-3">
         {showStatus && <StatusBadge state={state} />}
         <ThemeToggle />
