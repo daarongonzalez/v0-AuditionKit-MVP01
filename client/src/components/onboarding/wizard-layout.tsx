@@ -39,7 +39,7 @@ export function WizardLayout({
           every step of the Audition process.
         </p>
       </div>
-      <div className="flex-1 mx-6 mb-6 rounded-2xl bg-card border border-border p-8 flex flex-col">
+      <div className="flex-1 mx-6 mb-6 rounded-2xl border border-border p-8 flex flex-col bg-[#272148]">
         <div className="self-start max-w-md border-l-2 border-muted-foreground/30 pl-4 mb-8">
           <p className="font-mono text-sm text-foreground/80">
             The goal of the audition is to check your ability to effectively teach with screen recordings and slide decks.
