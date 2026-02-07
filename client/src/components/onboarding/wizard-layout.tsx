@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
 import { StepIndicator } from "./step-indicator";
 
 interface WizardLayoutProps {
@@ -34,17 +35,22 @@ export function WizardLayout({
           Audition Kit.
         </p>
         <p className="font-mono text-sm text-muted-foreground mt-3">
-          Once you're ready, we'll walk you through
+          The goal of the audition is to check your ability to effectively
           <br />
-          every step of the Audition process.
+          teach with screen recordings and slide decks.
         </p>
       </div>
-      <div className="flex-1 mx-6 mb-6 rounded-2xl border border-border p-8 flex flex-col bg-[#272148]">
-        <div className="self-start max-w-md border-l-2 border-muted-foreground/30 pl-4 mb-8">
-          <p className="font-mono text-sm text-foreground/80">
-            The goal of the audition is to check your ability to effectively teach with screen recordings and slide decks.
-          </p>
-        </div>
+      <div className="flex-1 mx-6 mb-6 rounded-2xl border border-border p-8 flex flex-col bg-[#272148] relative">
+        {showBack && step > 1 && onBack && (
+          <button
+            onClick={onBack}
+            className="absolute top-4 left-4 text-foreground/60 hover-elevate rounded-md p-1"
+            data-testid="button-back-arrow"
+            aria-label="Go back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+        )}
 
         <div className="text-center mb-6">
           <h2 className="font-mono text-2xl font-medium text-foreground text-balance" data-testid="step-title">
